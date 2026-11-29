@@ -361,9 +361,8 @@ YEAR_TO = 2024
 Omit an option (or leave the config value as `None`) for an open end. The web
 app saves the years with its other settings, so they come back next time;
 clicking **Search papers** also saves an explicitly supplied range. Years saved
-in the web app override `config.py` while the app is running, as do the email
-and other editable settings. The Ollama model is read only from `config.py`
-and is not overridden by saved web settings.
+in the web app override `config.py` while the app is running, as do the email,
+model and other editable settings.
 
 How each website applies it:
 
@@ -463,9 +462,8 @@ MAX_LOCAL_PDFS = 500
 ```
 
 The web app saves the folder and the subfolder choice with its other settings
-(`output/web_settings.json`); those values override `config.py` while it runs.
-The Ollama model is an exception: set it in `config.py`, where the Settings
-panel displays it as read-only.
+(`output/web_settings.json`), which is per-user and git-ignored; those values
+override `config.py` while it runs.
 The folder is only checked when you click **Search papers**, not when you save
 settings, and no public route serves files from your filesystem.
 

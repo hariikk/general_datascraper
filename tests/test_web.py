@@ -589,26 +589,32 @@ class SettingsApiLocalTests(unittest.TestCase):
         self.assertTrue(fetched["local_enabled"])
         self.assertTrue(fetched["local_recursive"])
 
-    def test_legacy_saved_model_does_not_override_config(self):
+    def test_saved_model_is_applied_at_startup(self):
+        # The model is editable in the Settings panel, so a value saved in
+        # web_settings.json overrides the config.py default on page load.
         self.settings_path.write_text(
-            json.dumps({"model": "old-saved-model"}), encoding="utf-8"
+            json.dumps({"model": "saved-model"}), encoding="utf-8"
         )
         with mock.patch.object(web, "SETTINGS_PATH", self.settings_path), \
              mock.patch.object(web.config, "OLLAMA_MODEL", "configured-model"):
             loaded = web.load_settings()
             web.apply_settings(loaded)
 
-            self.assertEqual(loaded["model"], "configured-model")
-            self.assertEqual(web.config.OLLAMA_MODEL, "configured-model")
+            self.assertEqual(loaded["model"], "saved-model")
+            self.assertEqual(web.config.OLLAMA_MODEL, "saved-model")
 
-    def test_posted_model_is_not_persisted(self):
-        with mock.patch.object(web.config, "OLLAMA_MODEL", "configured-model"):
-            response = self._request("POST", {"model": "posted-model"})
+    def test_posted_model_is_persisted_and_applied(self):
+        with mock.patch.object(web, "SETTINGS_PATH", self.settings_path), \
+             mock.patch.object(web.config, "OLLAMA_MODEL", "configured-model"):
+            response = self.client.post(
+                "/api/settings", json={"model": "posted-model"}
+            )
 
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.get_json()["model"], "configured-model")
-        saved = json.loads(self.settings_path.read_text(encoding="utf-8"))
-        self.assertNotIn("model", saved)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.get_json()["model"], "posted-model")
+            saved = json.loads(self.settings_path.read_text(encoding="utf-8"))
+            self.assertEqual(saved["model"], "posted-model")
+            self.assertEqual(web.config.OLLAMA_MODEL, "posted-model")
 
 
 class SettingsApiJournalTests(unittest.TestCase):

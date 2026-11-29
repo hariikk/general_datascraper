@@ -10,4 +10,5 @@ output/annotated_pdfs/
 output/figures/
 output/runs/
 output/active_run.json
+output/web_settings.json
 output/*.xlsx
