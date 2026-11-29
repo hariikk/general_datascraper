@@ -1054,22 +1054,6 @@ def api_sources():
     ])
 
 
-def _ollama_model_names():
-    """Return installed Ollama model names, or [] on any failure."""
-    try:
-        r = requests.get(f"{config.OLLAMA_URL}/api/tags", timeout=5)
-        r.raise_for_status()
-    except Exception:
-        return []
-    return [m.get("name", "") for m in r.json().get("models", [])]
-
-
-@app.route("/api/ollama-models")
-def api_ollama_models():
-    """Return installed Ollama model names."""
-    return jsonify({"models": _ollama_model_names()})
-
-
 @app.route("/api/autocomplete")
 def api_autocomplete():
     """Proxy PubMed's autocomplete endpoint (avoids browser CORS issues).
